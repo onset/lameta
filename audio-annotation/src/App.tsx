@@ -1,34 +1,21 @@
 /** @jsxImportSource @emotion/react */
-import { css } from "@emotion/react";
-import { t } from "./l10n";
+import { observer } from "mobx-react-lite";
+import { useState } from "react";
+import { ProjectStore } from "./state/ProjectStore";
+import { OpenScreen } from "./components/shell/OpenScreen";
+import { ManualSegmenterView } from "./components/segmenter/ManualSegmenterView";
+import { ErrorBoundary } from "./components/shell/ErrorBoundary";
 
-// Phase 0 shell: a hello-world that proves the toolchain (Vite + React 18 +
-// Emotion css prop + MobX-ready) renders. The real shell (OpenScreen → Segmenter
-// | Grid tools) is built in the F4 track.
-export function App() {
+/**
+ * Shell: the OpenScreen until a session (or single file) is loaded, then the
+ * Manual Segmenter. Auto Segmenter and the Transcription grid arrive in later
+ * phases (they reuse the same ProjectStore + WaveformSurface).
+ */
+export const App = observer(function App() {
+  const [store] = useState(() => new ProjectStore());
   return (
-    <div
-      css={css`
-        font-family: system-ui, sans-serif;
-        max-width: 40rem;
-        margin: 4rem auto;
-        padding: 0 1rem;
-        line-height: 1.5;
-      `}
-    >
-      <h1
-        css={css`
-          font-size: 1.5rem;
-        `}
-      >
-        {t("app.title", "lameta Audio Annotation")}
-      </h1>
-      <p>
-        {t(
-          "app.scaffold.notice",
-          "Phase 0 scaffold. Manual Segmenter, Auto Segmenter, and the Transcription grid are built in later phases."
-        )}
-      </p>
-    </div>
+    <ErrorBoundary>
+      {store.segmenter ? <ManualSegmenterView store={store} /> : <OpenScreen store={store} />}
+    </ErrorBoundary>
   );
-}
+});
