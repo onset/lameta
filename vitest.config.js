@@ -20,6 +20,10 @@ export default defineConfig({
 
     //deps: { interopDefault: true }, // needed this when I was attempting environment:"node" see https://github.com/vitest-dev/vitest/issues/2544
     include: ["./**/*.spec.ts"],
+    // The audio-annotation/ sub-package is a standalone SPA with its own
+    // vitest config, React 18, and happy-dom setup. Its nested *.spec.ts files
+    // must NOT be swept into this root run (wrong environment/setup).
+    exclude: ["audio-annotation/**", "**/node_modules/**"],
 
     // Note: the __mocks__ system seems to not be working. In mainProcess/__mocks__ there is a MainProcessApiAccess.ts, but it is ignored,
     // so I had to detect when we're tesitng within the real MainProcessApiAccess.ts and create a mock there.
