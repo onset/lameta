@@ -91,6 +91,15 @@ export class SegmenterViewModel {
     return this.playback.isPlaying;
   }
 
+  /**
+   * The position an edit acts on: the live playhead while listening, otherwise
+   * the placed cursor. Mirrors SayMore's `GetCursorTime()`, whose cursor tracks
+   * playback — so pressing Enter while listening adds a boundary at the playhead.
+   */
+  get editPositionSec(): number {
+    return this.playback.isPlaying ? this.playback.positionSec : this.cursorSec;
+  }
+
   get isDirty(): boolean {
     return this.document.isDirty;
   }
@@ -165,19 +174,20 @@ export class SegmenterViewModel {
     return result;
   }
 
-  /** Enter: add a boundary at the cursor. Flashes the too-short warning on reject. */
+  /** Enter: add a boundary at the playhead (while listening) or cursor. */
   addBoundaryAtCursor(): BoundaryResult {
+    const at = this.editPositionSec;
     // Splitting a segment that owns oral recordings invalidates them.
-    const enclosing = this.document.tiers.indexOfSegmentAt(this.cursorSec);
+    const enclosing = this.document.tiers.indexOfSegmentAt(at);
     const fileOps =
       enclosing >= 0 && this.oralIndex
         ? this.oralIndex.computeDeleteOps(this.segments[enclosing].range)
         : [];
     const result = this.runEdit(t("segmenter.cmd.addBoundary", "Add boundary"), fileOps, () =>
-      this.document.tiers.insertBoundary(this.cursorSec)
+      this.document.tiers.insertBoundary(at)
     );
     if (result === BoundaryResult.Success) {
-      this.selectBoundaryAt(this.cursorSec);
+      this.selectBoundaryAt(at);
     } else {
       this.flashTooShort();
     }

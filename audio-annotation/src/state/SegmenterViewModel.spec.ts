@@ -37,6 +37,22 @@ describe("SegmenterViewModel edits + undo", () => {
     }
   });
 
+  it("adds a boundary at the playhead while listening (not the stale cursor)", () => {
+    const { document, playback } = makeVm();
+    const vm = new SegmenterViewModel({ document, playback });
+    try {
+      // Listening: cursor still at 0, but the playhead has advanced.
+      playback.isPlaying = true;
+      playback.positionSec = 5;
+      expect(vm.editPositionSec).toBe(5);
+      expect(vm.addBoundaryAtCursor()).toBe(BoundaryResult.Success);
+      expect(vm.boundaries).toEqual([5]);
+      expect(vm.warning).toBeUndefined();
+    } finally {
+      vm.dispose();
+    }
+  });
+
   it("flashes the too-short warning on a rejected insert", () => {
     const { document, playback } = makeVm();
     const vm = new SegmenterViewModel({ document, playback });

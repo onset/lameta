@@ -165,7 +165,7 @@ export const BoundaryLayer = observer(function BoundaryLayer(props: {
           background: #e53935;
           pointer-events: none;
         `}
-        style={{ left: secondsToPx(vm.cursorSec) }}
+        style={{ left: secondsToPx(vm.editPositionSec) }}
       />
     </>
   );
